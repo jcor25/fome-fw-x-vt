@@ -11,6 +11,7 @@
 #if HAL_USE_ADC
 
 #include "mpu_util.h"
+#include "mpu_regions.h"
 #include "software_knock.h"
 
 // All ADCs should be running at 40MHz
@@ -59,7 +60,7 @@ void portInitAdc() {
 		uint32_t size = MPU_RASR_SIZE_4K;
 
 		mpuConfigureRegion(
-				MPU_REGION_3,
+				MPU_REGION_FAST_ADC,
 				base,
 				MPU_RASR_ATTR_AP_RW_RW | MPU_RASR_ATTR_NON_CACHEABLE | MPU_RASR_ATTR_S | size | MPU_RASR_ENABLE);
 		mpuEnable(MPU_CTRL_PRIVDEFENA);
@@ -266,13 +267,13 @@ struct Stm32AdcV4Provider final : public Stm32AdcProviderBase {
 	float get(size_t idx) const override {
 		auto sample = getSample(idx);
 
-		return engineConfiguration->adcVcc / ADC_MAX_VALUE * sample;
+		return ADC_VCC / ADC_MAX_VALUE * sample;
 	}
 };
 
 static Stm32AdcV4Provider provider;
 
-static constexpr FastAdcToken invalidToken = (FastAdcToken)(-1);
+static constexpr FastAdcToken invalidToken = InvalidFastAdcToken;
 
 FastAdcToken enableFastAdcChannel(const char*, adc_channel_e channel) {
 	if (!isAdcChannelValid(channel)) {
@@ -283,12 +284,16 @@ FastAdcToken enableFastAdcChannel(const char*, adc_channel_e channel) {
 	return static_cast<FastAdcToken>(channel);
 }
 
+void resetFastAdcChannels() {
+	// Nothing to undo, see enableFastAdcChannel()
+}
+
 float getFastAdc(FastAdcToken token) {
 	if (token == invalidToken) {
 		return 0;
 	}
 
-	return engineConfiguration->adcVcc / ADC_MAX_VALUE * getSample(token - EFI_ADC_0);
+	return ADC_VCC / ADC_MAX_VALUE * getSample(token - EFI_ADC_0);
 }
 
 #ifdef EFI_SOFTWARE_KNOCK

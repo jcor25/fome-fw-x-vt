@@ -121,8 +121,6 @@ void setBoardDefaultConfiguration() {
 
 	engineConfiguration->vbattAdcChannel = EFI_ADC_5;
 
-	engineConfiguration->adcVcc = 3.29f;
-
 	setInjectorPins();
 	setIgnitionPins();
 	// setupDefaultSensorInputs()

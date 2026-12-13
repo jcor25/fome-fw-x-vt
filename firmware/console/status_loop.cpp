@@ -308,10 +308,12 @@ static void updateVvtSensors() {
 static void updateVehicleSpeed() {
 #if EFI_VEHICLE_SPEED
 	engine->outputChannels.vehicleSpeedKph = Sensor::getOrZero(SensorType::VehicleSpeed);
-	engine->outputChannels.wheelSpeedLf = Sensor::getOrZero(SensorType::WheelSpeedLF);
-	engine->outputChannels.wheelSpeedRf = Sensor::getOrZero(SensorType::WheelSpeedRF);
-	engine->outputChannels.wheelSpeedLr = Sensor::getOrZero(SensorType::WheelSpeedLR);
-	engine->outputChannels.wheelSpeedRr = Sensor::getOrZero(SensorType::WheelSpeedRR);
+	// Some ABS units report a negative speed when reversing; the channels are unsigned
+	auto wheel = [](SensorType type) { return std::max(Sensor::getOrZero(type), 0.0f); };
+	engine->outputChannels.wheelSpeedLf = wheel(SensorType::WheelSpeedLF);
+	engine->outputChannels.wheelSpeedRf = wheel(SensorType::WheelSpeedRF);
+	engine->outputChannels.wheelSpeedLr = wheel(SensorType::WheelSpeedLR);
+	engine->outputChannels.wheelSpeedRr = wheel(SensorType::WheelSpeedRR);
 #endif // EFI_VEHICLE_SPEED
 }
 
@@ -423,10 +425,6 @@ static void updateFuelInfo() {
 	updateFuelCorrections();
 	updateFuelResults();
 
-	const auto& wallFuel = engine->injectionEvents.elements[0].getWallFuel();
-	engine->outputChannels.wallFuelAmount = wallFuel.getWallFuel() * 1000;				 // Convert grams to mg
-	engine->outputChannels.wallFuelCorrectionValue = wallFuel.wallFuelCorrection * 1000; // Convert grams to mg
-
 	engine->outputChannels.veValue = engine->engineState.currentVe;
 }
 
@@ -478,7 +476,7 @@ void updateTunerStudioState() {
 	engine->outputChannels.coilDutyCycle = getCoilDutyCycle(rpm);
 	updateFlags();
 
-	tsOutputChannels->rpmAcceleration = engine->rpmCalculator.getRpmAcceleration();
+	tsOutputChannels->rpmAcceleration = Sensor::getRate(SensorType::Rpm).value_or(0);
 
 	tsOutputChannels->orderingErrorCounter = engine->triggerCentral.triggerState.orderingErrorCounter;
 #endif // EFI_SHAFT_POSITION_INPUT

@@ -2,7 +2,7 @@
 #include "rusefi_types.h"
 struct pid_status_s {
 	// offset 0
-	int16_t pTerm = (int16_t)0;
+	scaled_channel<int16_t, 100, 1> pTerm = (int16_t)0;
 	// offset 2
 	scaled_channel<int16_t, 100, 1> iTerm = (int16_t)0;
 	// offset 4
@@ -12,7 +12,7 @@ struct pid_status_s {
 	// offset 8
 	scaled_channel<int16_t, 100, 1> error = (int16_t)0;
 	// offset 10
-	uint16_t resetCounter = (uint16_t)0;
+	uint8_t alignmentFill_at_10[2];
 };
 static_assert(sizeof(pid_status_s) == 12);
 static_assert(offsetof(pid_status_s, pTerm) == 0);
@@ -20,7 +20,6 @@ static_assert(offsetof(pid_status_s, iTerm) == 2);
 static_assert(offsetof(pid_status_s, dTerm) == 4);
 static_assert(offsetof(pid_status_s, output) == 6);
 static_assert(offsetof(pid_status_s, error) == 8);
-static_assert(offsetof(pid_status_s, resetCounter) == 10);
 struct output_channels_s {
 	// SD: Present
 	// offset 0 bit 0
@@ -31,67 +30,69 @@ struct output_channels_s {
 	// offset 0 bit 2
 	bool triggerScopeReady : 1 {};
 	// offset 0 bit 3
-	bool antilagTriggered : 1 {};
-	// offset 0 bit 4
 	bool isO2HeaterOn : 1 {};
-	// offset 0 bit 5
+	// offset 0 bit 4
 	bool checkEngine : 1 {};
-	// offset 0 bit 6
+	// offset 0 bit 5
 	bool needBurn : 1 {};
 	// SD: MSD
-	// offset 0 bit 7
+	// offset 0 bit 6
 	bool sd_msd : 1 {};
 	// Harley ACR: Active
-	// offset 0 bit 8
+	// offset 0 bit 7
 	bool acrActive : 1 {};
 	// Tooth Logger Ready
-	// offset 0 bit 9
+	// offset 0 bit 8
 	bool toothLogReady : 1 {};
 	// Error: TPS1
-	// offset 0 bit 10
+	// offset 0 bit 9
 	bool isTpsError : 1 {};
 	// Error: CLT
-	// offset 0 bit 11
+	// offset 0 bit 10
 	bool isCltError : 1 {};
-	// Error: MAP
-	// offset 0 bit 12
-	bool isMapError : 1 {};
 	// Error: IAT
-	// offset 0 bit 13
+	// offset 0 bit 11
 	bool isIatError : 1 {};
 	// Error: Trigger
-	// offset 0 bit 14
+	// offset 0 bit 12
 	bool isTriggerError : 1 {};
 	// Error: Active
-	// offset 0 bit 15
+	// offset 0 bit 13
 	bool hasCriticalError : 1 {};
 	// Warning: Active
-	// offset 0 bit 16
+	// offset 0 bit 14
 	bool isWarnNow : 1 {};
 	// Error: Pedal
-	// offset 0 bit 17
+	// offset 0 bit 15
 	bool isPedalError : 1 {};
 	// Launch control: Triggered
-	// offset 0 bit 18
+	// offset 0 bit 16
 	bool launchTriggered : 1 {};
 	// Error: TPS2
-	// offset 0 bit 19
+	// offset 0 bit 17
 	bool isTps2Error : 1 {};
 	// Error: Injector Fault
-	// offset 0 bit 20
+	// offset 0 bit 18
 	bool injectorFault : 1 {};
 	// Error: Ignition Fault
-	// offset 0 bit 21
+	// offset 0 bit 19
 	bool ignitionFault : 1 {};
-	// isUsbConnected
-	// Original reason for this is to check if USB is connected from Lua
-	// offset 0 bit 22
+	// offset 0 bit 20
 	bool isUsbConnected : 1 {};
 	// DFCO: Active
-	// offset 0 bit 23
+	// offset 0 bit 21
 	bool dfcoActive : 1 {};
+	// Air: MAF airmass limited
+	// offset 0 bit 22
+	bool mafAirmassLimited : 1 {};
+	// Fuel: First motion pulse
+	// The first cranking cycle was injected when the engine started to turn
+	// offset 0 bit 23
+	bool crankingFirstMotionPulse : 1 {};
+	// Reboot required
+	// A setting burned since the ECU started only takes effect after it restarts
 	// offset 0 bit 24
-	bool unusedBit_0_24 : 1 {};
+	bool rebootRequired : 1 {};
 	// offset 0 bit 25
 	bool unusedBit_0_25 : 1 {};
 	// offset 0 bit 26
@@ -267,34 +268,30 @@ struct output_channels_s {
 	// kpa
 	// offset 108
 	scaled_channel<int16_t, 30, 1> lowFuelPressure = (int16_t)0;
-	// Fuel pressure (high)
-	// bar
-	// offset 110
-	scaled_channel<int16_t, 10, 1> highFuelPressure = (int16_t)0;
-	// Fuel level
-	// %
-	// offset 112
-	scaled_channel<int16_t, 100, 1> fuelTankLevel = (int16_t)0;
 	// Flex Ethanol %
 	// %
-	// offset 114
+	// offset 110
 	scaled_channel<uint8_t, 2, 1> flexPercent = (uint8_t)0;
 	// Vehicle Speed
 	// kph
-	// offset 115
+	// offset 111
 	uint8_t vehicleSpeedKph = (uint8_t)0;
 	// Wheel speed: LF
-	// offset 116
-	uint8_t wheelSpeedLf = (uint8_t)0;
+	// kph
+	// offset 112
+	scaled_channel<uint16_t, 100, 1> wheelSpeedLf = (uint16_t)0;
 	// Wheel speed: RF
-	// offset 117
-	uint8_t wheelSpeedRf = (uint8_t)0;
+	// kph
+	// offset 114
+	scaled_channel<uint16_t, 100, 1> wheelSpeedRf = (uint16_t)0;
 	// Wheel speed: LR
-	// offset 118
-	uint8_t wheelSpeedLr = (uint8_t)0;
+	// kph
+	// offset 116
+	scaled_channel<uint16_t, 100, 1> wheelSpeedLr = (uint16_t)0;
 	// Wheel speed: RR
-	// offset 119
-	uint8_t wheelSpeedRr = (uint8_t)0;
+	// kph
+	// offset 118
+	scaled_channel<uint16_t, 100, 1> wheelSpeedRr = (uint16_t)0;
 	// VVT: bank 1 intake
 	// deg
 	// offset 120
@@ -307,115 +304,115 @@ struct output_channels_s {
 	scaled_channel<uint8_t, 2, 1> veValue = (uint8_t)0;
 	// offset 124
 	uint32_t tsConfigVersion = (uint32_t)0;
+	// Fuel pressure (high)
+	// bar
+	// offset 128
+	scaled_channel<int16_t, 10, 1> highFuelPressure = (int16_t)0;
+	// Fuel level
+	// %
+	// offset 130
+	scaled_channel<int16_t, 100, 1> fuelTankLevel = (int16_t)0;
 	// VVT: bank 1 exhaust
 	// deg
-	// offset 128
+	// offset 132
 	scaled_channel<int16_t, 50, 1> vvtPositionB1E = (int16_t)0;
 	// VVT: bank 2 intake
 	// deg
-	// offset 130
+	// offset 134
 	scaled_channel<int16_t, 50, 1> vvtPositionB2I = (int16_t)0;
 	// VVT: bank 2 exhaust
 	// deg
-	// offset 132
+	// offset 136
 	scaled_channel<int16_t, 50, 1> vvtPositionB2E = (int16_t)0;
 	// kPa
-	// offset 134
+	// offset 138
 	scaled_channel<uint16_t, 30, 1> baroPressure = (uint16_t)0;
 	// MAP
 	// kPa
-	// offset 136
+	// offset 140
 	scaled_channel<uint16_t, 30, 1> MAPValue = (uint16_t)0;
 	// kPa
-	// offset 138
+	// offset 142
 	scaled_channel<uint16_t, 30, 1> mapFast = (uint16_t)0;
 	// Oil Pressure
 	// kPa
-	// offset 140
+	// offset 144
 	scaled_channel<uint16_t, 30, 1> oilPressure = (uint16_t)0;
 	// kPa
-	// offset 142
+	// offset 146
 	scaled_channel<uint16_t, 30, 1> compressorDischargePressure = (uint16_t)0;
 	// kPa
-	// offset 144
+	// offset 148
 	scaled_channel<uint16_t, 30, 1> throttleInletPressure = (uint16_t)0;
 	// Aux linear 1
-	// offset 146
+	// offset 150
 	scaled_channel<int16_t, 10, 1> auxLinear1 = (int16_t)0;
 	// Aux linear 2
-	// offset 148
+	// offset 152
 	scaled_channel<int16_t, 10, 1> auxLinear2 = (int16_t)0;
 	// Aux linear 3
-	// offset 150
+	// offset 154
 	scaled_channel<int16_t, 10, 1> auxLinear3 = (int16_t)0;
 	// Aux linear 4
-	// offset 152
+	// offset 156
 	scaled_channel<int16_t, 10, 1> auxLinear4 = (int16_t)0;
 	// VBatt
 	// V
-	// offset 154
+	// offset 158
 	scaled_channel<uint16_t, 1000, 1> VBatt = (uint16_t)0;
 	// V
-	// offset 156
+	// offset 160
 	scaled_channel<uint16_t, 1000, 1> mainRelayVoltage = (uint16_t)0;
 	// V
-	// offset 158
+	// offset 162
 	scaled_channel<uint16_t, 1000, 1> sensorSupplyVoltage = (uint16_t)0;
 	// V
-	// offset 160
+	// offset 164
 	scaled_channel<uint16_t, 1000, 1> vboostVoltage = (uint16_t)0;
 	// Wastegate position sensor
 	// %
-	// offset 162
+	// offset 166
 	scaled_channel<int16_t, 100, 1> wastegatePositionSensor = (int16_t)0;
 	// Aux speed 1
 	// s
-	// offset 164
+	// offset 168
 	uint16_t auxSpeed1 = (uint16_t)0;
 	// Aux speed 2
 	// s
-	// offset 166
+	// offset 170
 	uint16_t auxSpeed2 = (uint16_t)0;
 	// MAF
 	// kg/h
-	// offset 168
+	// offset 172
 	scaled_channel<uint16_t, 10, 1> mafMeasured = (uint16_t)0;
 	// MAF #2
 	// kg/h
-	// offset 170
+	// offset 174
 	scaled_channel<uint16_t, 10, 1> mafMeasured2 = (uint16_t)0;
 	// Fuel: Trim bank
 	// %
-	// offset 172
+	// offset 176
 	scaled_channel<int16_t, 100, 1> fuelPidCorrection[4];
 	// %
-	// offset 180
+	// offset 184
 	scaled_channel<uint16_t, 100, 1> Gego = (uint16_t)0;
 	// Fuel: Flow rate
 	// gram/s
-	// offset 182
+	// offset 186
 	scaled_channel<uint16_t, 200, 1> fuelFlowRate = (uint16_t)0;
 	// Fuel: Total consumed
 	// grams
-	// offset 184
+	// offset 188
 	uint16_t totalFuelConsumption = (uint16_t)0;
 	// sec
-	// offset 186
+	// offset 190
 	uint16_t ignitionOnTime = (uint16_t)0;
 	// sec
-	// offset 188
+	// offset 192
 	uint16_t engineRunTime = (uint16_t)0;
 	// km
-	// offset 190
-	scaled_channel<uint16_t, 10, 1> distanceTraveled = (uint16_t)0;
-	// Fuel: Wall amount
-	// mg
-	// offset 192
-	scaled_channel<uint16_t, 100, 1> wallFuelAmount = (uint16_t)0;
-	// Fuel: Wall correction
-	// mg
 	// offset 194
-	scaled_channel<int16_t, 100, 1> wallFuelCorrectionValue = (int16_t)0;
+	scaled_channel<uint16_t, 10, 1> distanceTraveled = (uint16_t)0;
 	// Lua: Gauge
 	// value
 	// offset 196
@@ -542,9 +539,9 @@ struct output_channels_s {
 	// offset 320
 	scaled_channel<int16_t, 100, 1> gyroYaw = (int16_t)0;
 	// Turbocharger Speed
-	// hz
+	// rpm
 	// offset 322
-	uint16_t turboSpeed = (uint16_t)0;
+	scaled_channel<uint16_t, 1, 10> turboSpeed = (uint16_t)0;
 	// Ign: Timing Cyl
 	// deg
 	// offset 324
@@ -629,38 +626,47 @@ struct output_channels_s {
 	// ratio
 	// offset 504
 	scaled_channel<uint16_t, 1000, 1> dwellAccuracyRatio = (uint16_t)0;
-	// MAF: Pre-filter
-	// kg/h
-	// offset 506
-	scaled_channel<uint16_t, 10, 1> mafMeasured_preFilter = (uint16_t)0;
 	// rpm
-	// offset 508
+	// offset 506
 	uint16_t cylinderRpm[12];
 	// rpm
-	// offset 532
+	// offset 530
 	int8_t cylinderRpmDelta[12];
 	// Boost cut: X axis
-	// offset 544
+	// offset 542
 	scaled_channel<int16_t, 10, 1> boostCutXAxisValue = (int16_t)0;
 	// Boost cut: Y axis
-	// offset 546
+	// offset 544
 	scaled_channel<int16_t, 10, 1> boostCutYAxisValue = (int16_t)0;
 	// Boost cut: target
 	// kPa
-	// offset 548
+	// offset 546
 	uint16_t boostCutTarget = (uint16_t)0;
 	// Clutch position
 	// %
-	// offset 550
+	// offset 548
 	scaled_channel<int16_t, 100, 1> clutchPosition = (int16_t)0;
 	// Raw: Clutch position
 	// V
-	// offset 552
+	// offset 550
 	scaled_channel<int16_t, 1000, 1> rawClutchPosition = (int16_t)0;
+	// Rev limit: X axis
+	// offset 552
+	scaled_channel<int16_t, 10, 1> revLimitXAxisValue = (int16_t)0;
+	// Rev limit: Y axis
 	// offset 554
-	uint8_t alignmentFill_at_554[2];
+	scaled_channel<int16_t, 10, 1> revLimitYAxisValue = (int16_t)0;
+	// Rev limit: target
+	// RPM
+	// offset 556
+	uint16_t revLimitTarget = (uint16_t)0;
+	// Ign: Overdwell sparks
+	// Sparks fired by the overdwell backup rather than at their timing angle, because the trigger tooth they were waiting for didn't come in time, or the spark angle moved behind the coil charge
+	// count
+	// offset 558
+	uint16_t overdwellSparkCounter = (uint16_t)0;
 };
-static_assert(sizeof(output_channels_s) == 556);
+static_assert(sizeof(output_channels_s) == 560);
 static_assert(offsetof(output_channels_s, RPMValue) == 4);
 static_assert(offsetof(output_channels_s, rpmAcceleration) == 6);
 static_assert(offsetof(output_channels_s, coolant) == 8);
@@ -704,49 +710,47 @@ static_assert(offsetof(output_channels_s, AFRValue2) == 102);
 static_assert(offsetof(output_channels_s, afrGasolineScale) == 104);
 static_assert(offsetof(output_channels_s, afr2GasolineScale) == 106);
 static_assert(offsetof(output_channels_s, lowFuelPressure) == 108);
-static_assert(offsetof(output_channels_s, highFuelPressure) == 110);
-static_assert(offsetof(output_channels_s, fuelTankLevel) == 112);
-static_assert(offsetof(output_channels_s, flexPercent) == 114);
-static_assert(offsetof(output_channels_s, vehicleSpeedKph) == 115);
-static_assert(offsetof(output_channels_s, wheelSpeedLf) == 116);
-static_assert(offsetof(output_channels_s, wheelSpeedRf) == 117);
-static_assert(offsetof(output_channels_s, wheelSpeedLr) == 118);
-static_assert(offsetof(output_channels_s, wheelSpeedRr) == 119);
+static_assert(offsetof(output_channels_s, flexPercent) == 110);
+static_assert(offsetof(output_channels_s, vehicleSpeedKph) == 111);
+static_assert(offsetof(output_channels_s, wheelSpeedLf) == 112);
+static_assert(offsetof(output_channels_s, wheelSpeedRf) == 114);
+static_assert(offsetof(output_channels_s, wheelSpeedLr) == 116);
+static_assert(offsetof(output_channels_s, wheelSpeedRr) == 118);
 static_assert(offsetof(output_channels_s, vvtPositionB1I) == 120);
 static_assert(offsetof(output_channels_s, maxTriggerReentrant) == 122);
 static_assert(offsetof(output_channels_s, veValue) == 123);
 static_assert(offsetof(output_channels_s, tsConfigVersion) == 124);
-static_assert(offsetof(output_channels_s, vvtPositionB1E) == 128);
-static_assert(offsetof(output_channels_s, vvtPositionB2I) == 130);
-static_assert(offsetof(output_channels_s, vvtPositionB2E) == 132);
-static_assert(offsetof(output_channels_s, baroPressure) == 134);
-static_assert(offsetof(output_channels_s, MAPValue) == 136);
-static_assert(offsetof(output_channels_s, mapFast) == 138);
-static_assert(offsetof(output_channels_s, oilPressure) == 140);
-static_assert(offsetof(output_channels_s, compressorDischargePressure) == 142);
-static_assert(offsetof(output_channels_s, throttleInletPressure) == 144);
-static_assert(offsetof(output_channels_s, auxLinear1) == 146);
-static_assert(offsetof(output_channels_s, auxLinear2) == 148);
-static_assert(offsetof(output_channels_s, auxLinear3) == 150);
-static_assert(offsetof(output_channels_s, auxLinear4) == 152);
-static_assert(offsetof(output_channels_s, VBatt) == 154);
-static_assert(offsetof(output_channels_s, mainRelayVoltage) == 156);
-static_assert(offsetof(output_channels_s, sensorSupplyVoltage) == 158);
-static_assert(offsetof(output_channels_s, vboostVoltage) == 160);
-static_assert(offsetof(output_channels_s, wastegatePositionSensor) == 162);
-static_assert(offsetof(output_channels_s, auxSpeed1) == 164);
-static_assert(offsetof(output_channels_s, auxSpeed2) == 166);
-static_assert(offsetof(output_channels_s, mafMeasured) == 168);
-static_assert(offsetof(output_channels_s, mafMeasured2) == 170);
-static_assert(offsetof(output_channels_s, fuelPidCorrection) == 172);
-static_assert(offsetof(output_channels_s, Gego) == 180);
-static_assert(offsetof(output_channels_s, fuelFlowRate) == 182);
-static_assert(offsetof(output_channels_s, totalFuelConsumption) == 184);
-static_assert(offsetof(output_channels_s, ignitionOnTime) == 186);
-static_assert(offsetof(output_channels_s, engineRunTime) == 188);
-static_assert(offsetof(output_channels_s, distanceTraveled) == 190);
-static_assert(offsetof(output_channels_s, wallFuelAmount) == 192);
-static_assert(offsetof(output_channels_s, wallFuelCorrectionValue) == 194);
+static_assert(offsetof(output_channels_s, highFuelPressure) == 128);
+static_assert(offsetof(output_channels_s, fuelTankLevel) == 130);
+static_assert(offsetof(output_channels_s, vvtPositionB1E) == 132);
+static_assert(offsetof(output_channels_s, vvtPositionB2I) == 134);
+static_assert(offsetof(output_channels_s, vvtPositionB2E) == 136);
+static_assert(offsetof(output_channels_s, baroPressure) == 138);
+static_assert(offsetof(output_channels_s, MAPValue) == 140);
+static_assert(offsetof(output_channels_s, mapFast) == 142);
+static_assert(offsetof(output_channels_s, oilPressure) == 144);
+static_assert(offsetof(output_channels_s, compressorDischargePressure) == 146);
+static_assert(offsetof(output_channels_s, throttleInletPressure) == 148);
+static_assert(offsetof(output_channels_s, auxLinear1) == 150);
+static_assert(offsetof(output_channels_s, auxLinear2) == 152);
+static_assert(offsetof(output_channels_s, auxLinear3) == 154);
+static_assert(offsetof(output_channels_s, auxLinear4) == 156);
+static_assert(offsetof(output_channels_s, VBatt) == 158);
+static_assert(offsetof(output_channels_s, mainRelayVoltage) == 160);
+static_assert(offsetof(output_channels_s, sensorSupplyVoltage) == 162);
+static_assert(offsetof(output_channels_s, vboostVoltage) == 164);
+static_assert(offsetof(output_channels_s, wastegatePositionSensor) == 166);
+static_assert(offsetof(output_channels_s, auxSpeed1) == 168);
+static_assert(offsetof(output_channels_s, auxSpeed2) == 170);
+static_assert(offsetof(output_channels_s, mafMeasured) == 172);
+static_assert(offsetof(output_channels_s, mafMeasured2) == 174);
+static_assert(offsetof(output_channels_s, fuelPidCorrection) == 176);
+static_assert(offsetof(output_channels_s, Gego) == 184);
+static_assert(offsetof(output_channels_s, fuelFlowRate) == 186);
+static_assert(offsetof(output_channels_s, totalFuelConsumption) == 188);
+static_assert(offsetof(output_channels_s, ignitionOnTime) == 190);
+static_assert(offsetof(output_channels_s, engineRunTime) == 192);
+static_assert(offsetof(output_channels_s, distanceTraveled) == 194);
 static_assert(offsetof(output_channels_s, luaGauges) == 196);
 static_assert(offsetof(output_channels_s, luaLastCycleDuration) == 228);
 static_assert(offsetof(output_channels_s, luaInvocationCounter) == 230);
@@ -811,11 +815,14 @@ static_assert(offsetof(output_channels_s, veBlendBias) == 484);
 static_assert(offsetof(output_channels_s, veBlendOutput) == 488);
 static_assert(offsetof(output_channels_s, veBlendYAxis) == 496);
 static_assert(offsetof(output_channels_s, dwellAccuracyRatio) == 504);
-static_assert(offsetof(output_channels_s, mafMeasured_preFilter) == 506);
-static_assert(offsetof(output_channels_s, cylinderRpm) == 508);
-static_assert(offsetof(output_channels_s, cylinderRpmDelta) == 532);
-static_assert(offsetof(output_channels_s, boostCutXAxisValue) == 544);
-static_assert(offsetof(output_channels_s, boostCutYAxisValue) == 546);
-static_assert(offsetof(output_channels_s, boostCutTarget) == 548);
-static_assert(offsetof(output_channels_s, clutchPosition) == 550);
-static_assert(offsetof(output_channels_s, rawClutchPosition) == 552);
+static_assert(offsetof(output_channels_s, cylinderRpm) == 506);
+static_assert(offsetof(output_channels_s, cylinderRpmDelta) == 530);
+static_assert(offsetof(output_channels_s, boostCutXAxisValue) == 542);
+static_assert(offsetof(output_channels_s, boostCutYAxisValue) == 544);
+static_assert(offsetof(output_channels_s, boostCutTarget) == 546);
+static_assert(offsetof(output_channels_s, clutchPosition) == 548);
+static_assert(offsetof(output_channels_s, rawClutchPosition) == 550);
+static_assert(offsetof(output_channels_s, revLimitXAxisValue) == 552);
+static_assert(offsetof(output_channels_s, revLimitYAxisValue) == 554);
+static_assert(offsetof(output_channels_s, revLimitTarget) == 556);
+static_assert(offsetof(output_channels_s, overdwellSparkCounter) == 558);

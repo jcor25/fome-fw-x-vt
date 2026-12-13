@@ -19,11 +19,20 @@
 #include "stm32h7xx_hal_flash.h"
 #endif
 
+#include "flash_int.h"
+
 #if EFI_USE_OPENBLT
 /* communication with OpenBLT that is plain C, not to modify external file */
 extern "C" {
 #include "openblt/shared_params.h"
 };
+#endif
+
+#if STM32_ST_USE_TIMER == 2
+// ChibiOS computes the system timer prescaler with integer division, so a timer clock that
+// isn't an exact multiple of the tick rate would silently make the OS clock run fast.
+static_assert(STM32_TIMCLK1 % CH_CFG_ST_FREQUENCY == 0, "TIM2 clock must be a multiple of CH_CFG_ST_FREQUENCY");
+static_assert(STM32_TIMCLK1 / CH_CFG_ST_FREQUENCY <= 65536, "TIM2 prescaler doesn't fit in 16 bits");
 #endif
 
 #define _2_MHZ 2'000'000
@@ -471,6 +480,12 @@ void baseMCUInit() {
 #ifdef STM32F4XX
 	// Undo option byte corruption (dual-bank mode, boot from DFU) before anything relies on the flash layout
 	repairFlashOptionBytes();
+#endif
+
+#if EFI_INTERNAL_FLASH
+	// Keep the core out of flash it never runs from: the M7 reads Normal memory speculatively, at
+	// whatever address a register holds on a mispredicted path (a timestamp, for instance)
+	intFlashInitMpu();
 #endif
 
 	// Changing BOR rewrites the whole option byte block, and an interrupted rewrite can corrupt it

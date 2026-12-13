@@ -1,6 +1,8 @@
 #pragma once
 
-void initSoftwareKnock();
+// Configuration sequence step, see config_steps.cpp: the knock filter frequency (from the band or the bore)
+// and the processing thread
+void startSoftwareKnock(bool isStartup);
 void knockSamplingCallback(uint8_t cylinderIndex, efitick_t nowNt);
 
 #ifdef STM32H7XX
