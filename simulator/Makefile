@@ -31,9 +31,6 @@ GENERATED_DIR = $(PROJECT_DIR)/generated
 # Configure precompiled header
 PCH_DIR = $(PROJECT_DIR)/pch
 PCHSRC = $(PCH_DIR)/pch.h
-PCHSUB = simulator
-
-CHIBIOS_CONTRIB = $(PROJECT_DIR)/ext/ChibiOS-Contrib
 
 # Configure libfirmware Paths/Includes
 RUSEFI_LIB = $(PROJECT_DIR)/ext/libfirmware
@@ -136,6 +133,9 @@ $(error SHORT_BOARD_NAME not set, something wrong with your board.mk file)
 endif
 DDEFS += -DSHORT_BOARD_NAME=$(SHORT_BOARD_NAME)
 
+# Not an ARM target: build CMSIS-DSP without CMSIS-Core
+DDEFS += -D__GNUC_PYTHON__
+
 
 # Imported source files and paths
 
@@ -150,7 +150,6 @@ include $(CHIBIOS)/os/hal/osal/rt-nil/osal.mk
 include $(CHIBIOS)/os/rt/rt.mk
 include $(CHIBIOS)/os/common/ports/SIMIA32/compilers/GCC/port.mk
 # Other files (optional).
-include $(CHIBIOS)/os/hal/lib/streams/streams.mk
 #include $(CHIBIOS)/os/various/cpp_wrappers/chcpp.mk
 
 ifeq ($(OS),Windows_NT)
@@ -158,6 +157,8 @@ ifeq ($(OS),Windows_NT)
 else
   include ${CHIBIOS}/os/hal/ports/simulator/posix/platform.mk
 endif
+# FOME's replacements for some of the above
+include $(PROJECT_DIR)/hw_layer/chibios/chibios.mk
 
 include $(PROJECT_DIR)/console/binary/tunerstudio.mk
 include $(PROJECT_DIR)/console/console.mk
@@ -173,7 +174,7 @@ $(info MODULES_INC:   $(MODULES_INC))
 
 # C sources that can be compiled in ARM or THUMB mode depending on the global
 # setting.
-CSRC =  $(ALLCSRC) \
+CSRC =  $(filter-out $(CHIBIOS_REPLACED_CSRC),$(ALLCSRC)) \
   $(RUSEFI_LIB_C)
 
 
@@ -305,6 +306,6 @@ include $(PROJECT_DIR)/fome_generated.mk
 include $(PROJECT_DIR)/gitversion.mk
 include $(PROJECT_DIR)/controllers/modules/modules_header_gen.mk
 
-.PHONY: CLEAN_RULE_HOOK CLEAN_PCH_HOOK CLEAN_BUNDLE_HOOK
+.PHONY: CLEAN_RULE_HOOK CLEAN_BUNDLE_HOOK
 
-CLEAN_RULE_HOOK: CLEAN_PCH_HOOK CLEAN_GENERATED_HOOK
+CLEAN_RULE_HOOK: CLEAN_GENERATED_HOOK

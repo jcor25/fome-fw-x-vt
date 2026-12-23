@@ -46,6 +46,7 @@ TESTS_SRC_CPP = \
 	tests/ignition_injection/test_odd_firing_engine.cpp \
 	tests/ignition_injection/test_paired_wasted_spark.cpp \
 	tests/lua/test_lua_basic.cpp \
+	tests/lua/test_lua_stack_check.cpp \
 	tests/lua/test_lookup.cpp \
 	tests/lua/test_lua_e38.cpp \
 	tests/lua/test_lua_e65.cpp \
@@ -57,6 +58,7 @@ TESTS_SRC_CPP = \
 	tests/lua/test_lua_Leiderman_Khlystov.cpp \
 	tests/lua/test_can_filter.cpp \
 	tests/util/test_biquad.cpp \
+	tests/util/test_fome_snprintf.cpp \
 	tests/util/test_scaled_channel.cpp \
 	tests/util/test_timer.cpp \
 	tests/system/test_periodic_thread_controller.cpp \
@@ -83,6 +85,7 @@ TESTS_SRC_CPP = \
 	tests/test_tunerstudio.cpp \
 	tests/test_pwm_generator.cpp \
 	tests/test_log_buffer.cpp \
+	tests/test_mass_storage_scsi.cpp \
 	tests/test_signal_executor.cpp \
 	tests/test_cpp_memory_layout.cpp \
 	tests/test_pid.cpp \
@@ -90,6 +93,7 @@ TESTS_SRC_CPP = \
 	tests/test_gpiochip.cpp \
 	tests/test_deadband.cpp \
 	tests/test_knock.cpp \
+	tests/test_knock_spectrum.cpp \
 	tests/test_lambda_monitor.cpp \
 	tests/sensor/basic_sensor.cpp \
 	tests/sensor/func_sensor.cpp \
@@ -102,11 +106,13 @@ TESTS_SRC_CPP = \
 	tests/sensor/redundant.cpp \
 	tests/sensor/test_sensor_init.cpp \
 	tests/sensor/test_sensor_checker.cpp \
+	tests/sensor/test_sensor_cycles.cpp \
 	tests/sensor/test_fixed_baro.cpp \
 	tests/sensor/test_map_cylinder_balance.cpp \
 	tests/sensor/test_rate_sensor.cpp \
 	tests/sensor/table_func.cpp \
 	tests/util/test_closed_loop_controller.cpp \
+	tests/util/test_directory_walker.cpp \
 	tests/test_stft.cpp \
 	tests/test_hpfp.cpp \
 	tests/test_hpfp_integrated.cpp \

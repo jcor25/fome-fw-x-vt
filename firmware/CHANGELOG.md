@@ -28,11 +28,28 @@ or
 
 # Changelog
 
+## Unreleased
+
+### Breaking Changes
+ - Improved filtering of vehicle speed, aux speed and turbo speed sensors: smoother readings that respond equally fast at any speed, and a stopped sensor reads 0 instead of an error. The old filter settings are replaced by an averaging window in milliseconds, so check them if you had changed them from the defaults.
+
+### Added
+ - Knock spectrogram: a new "Knock Spectrogram" tab in the FOME console shows the frequency content of the knock sensor signal after each spark. Capture a run with knock and one without, and it shows which knock filter frequency tells them apart best. STM32F7 and H7 ECUs only, with software knock enabled.
+
+### Fixed
+ - Charge temperature rate limits below 2.5 deg/s now work as set. Previously, limits below 1.25 deg/s stopped the charge temperature estimate from moving at all.
+ - Closed loop boost corrections larger than about 63% no longer wrap around to the opposite direction. This could only happen with "Min adjustment" or "Max adjustment" set beyond that, and could add wastegate duty during a large overboost.
+ - DFCO no longer cuts fuel while after-start enrichment is still active #820
+ - Ignition coils are no longer sometimes left charging for a whole engine cycle or more when the engine speeds up suddenly between trigger teeth. This mostly affected cranking, and trigger wheels with few teeth.
+ - Numbers in console, warning and error messages are now rounded correctly. Previously the extra digits were cut off, so 2.3 could show as 2.2, and some whole numbers such as RPM showed nine decimals.
+ - Unplugging USB while the PC is writing to the ECU's SD card no longer fills the unfinished part of the write with repeated data, which could corrupt files on the card if the ECU stayed powered.
+
 ## December 2026 Release
 
 ### Breaking Changes
  - Removed the explicit threshold for the closed loop fuel idle region. Instead, the idle region is used whenever the idle controller decides the engine is idling, as this better matches behaviors like idle-up when cold, return to idle, etc.
  - MAF trim is split out as its own table, rather than sharing the VE table. Most setups should have this table set to all 100, but if yours isn't, just copy values over from the VE table.
+ - VE blends now apply only to the fuel strategy chosen by their new "Apply to table" setting, which defaults to "Speed density (MAP)". If you use VE blends with Alpha-N or MAF, set "Apply to table" on each blend to match your fuel strategy, or the blend has no effect. MAF blends now adjust the MAF trim table.
  - "Extra idle air if throttle pressed" is replaced by "Dashpot air". The extra air is now also held while coasting (unless the coasting table is used), and is ramped out on return to idle instead of being removed at once. If you used it, re-enter the value under the new name. The hidden "air by RPM taper" settings are removed.
 
 ### Added
