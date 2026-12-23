@@ -40,6 +40,8 @@ or
  - Charge temperature rate limits below 2.5 deg/s now work as set. Previously, limits below 1.25 deg/s stopped the charge temperature estimate from moving at all.
  - Closed loop boost corrections larger than about 63% no longer wrap around to the opposite direction. This could only happen with "Min adjustment" or "Max adjustment" set beyond that, and could add wastegate duty during a large overboost.
  - DFCO no longer cuts fuel while after-start enrichment is still active #820
+ - F4 ECUs updated with the console no longer rewrite their option bytes on every power-up, which could lock the ECU into read protection
+ - F4 ECUs whose option bytes were corrupted into dual-bank mode can save their tune and take console updates again, after one firmware update over DFU
  - Ignition coils are no longer sometimes left charging for a whole engine cycle or more when the engine speeds up suddenly between trigger teeth. This mostly affected cranking, and trigger wheels with few teeth.
  - Numbers in console, warning and error messages are now rounded correctly. Previously the extra digits were cut off, so 2.3 could show as 2.2, and some whole numbers such as RPM showed nine decimals.
  - Unplugging USB while the PC is writing to the ECU's SD card no longer fills the unfinished part of the write with repeated data, which could corrupt files on the card if the ECU stayed powered.
@@ -131,9 +133,6 @@ or
  - Multispark now fires all of its extra sparks, each with the configured multispark dwell. Previously the first extra spark was held back until it had charged for most of the main spark's dwell, and the rest were dropped, so at most one extra spark fired.
  - "Minimum oil pressure after start" no longer cuts fuel 5 seconds after every start when the oil pressure sensor has failed (for example a broken wire). It now only cuts when a working sensor shows no oil pressure. The failed sensor is still reported by its own fault code.
  - A jammed electronic throttle now stays visible until the ECU restarts
- - DFCO no longer cuts fuel while cranking or while after-start enrichment is active #820
- - F4 ECUs updated with the console no longer rewrite their option bytes on every power-up, which could lock the ECU into read protection
- - F4 ECUs whose option bytes were corrupted into dual-bank mode can save their tune and take console updates again, after one firmware update over DFU
 
 ## May 2026 Release
 

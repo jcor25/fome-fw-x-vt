@@ -493,12 +493,13 @@ void baseMCUInit() {
 	intFlashInitMpu();
 #endif
 
-	// Changing BOR rewrites the whole option byte block, and an interrupted rewrite can corrupt it
-	// (read protection, flash bank layout). Bootloaders built before level 3 set level 1 on every
-	// boot, and on F4 the bootloader isn't updated with the firmware, so insisting on level 3 here
-	// would make bootloader and firmware rewrite the option bytes twice per boot. Only program BOR
-	// on a chip where it's still off (the factory default), and leave any level already set alone.
-	if (BOR_Get() == BOR_Level_None) {
+#if defined(STM32F4XX) && !defined(EFI_BOOTLOADER)
+	// Changing BOR rewrites the whole option byte block, and an interrupted rewrite can corrupt it.
+	// The F4 bootloader isn't updated with the firmware, and older ones set level 1 on every boot.
+	// Leave any level that's already set alone, so the two don't rewrite the option bytes every boot.
+	if (BOR_Get() == BOR_Level_None)
+#endif
+	{
 		BOR_Set(BOR_Level_3);
 	}
 }
