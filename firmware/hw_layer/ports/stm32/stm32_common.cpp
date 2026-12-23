@@ -483,7 +483,7 @@ void baseMCUInit() {
 	DWT->CYCCNT = 0;
 
 #ifdef STM32F4XX
-	// Undo option byte corruption (dual-bank mode, boot from DFU) before anything relies on the flash layout
+	// Undo option byte corruption (DB1M dual-bank mode, BFB2) before anything relies on the flash layout
 	repairFlashOptionBytes();
 #endif
 
